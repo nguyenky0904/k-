@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="vi">
+    <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sudoku Game</title>
+<style>
+    body {
+    margin: 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #333;
+    min-height: 100vh;
+    padding: 20px 0;
+}
+
+    .container {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+    h1 {
+    margin: 0 0 20px 0;
+    font-size: 36px;
+    color: #667eea;
+    text-align: center;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+}
+
+    .game-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+    .score {
+    font-size: 20px;
+    color: #2ed573;
+    font-weight: bold;
+}
+
+    .lives {
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+    .heart {
+    color: #ff4757;
+    font-size: 28px;
+    animation: pulse 1s ease-in-out infinite;
+}
+
+    .heart.lost {
+    opacity: 0.2;
+}
+
+    @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+    .timer {
+    font-size: 20px;
+    color: #667eea;
+    font-weight: bold;
+}
+
+    .board {
+    display: grid;
+    grid-template-columns: repeat(9, 45px);
+    grid-template-rows: repeat(9, 45px);
+    gap: 0;
+    background: #333;
+    margin: 20px auto;
+    border: 4px solid #000;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+    .cell {
+    width: 45px;
+    height: 45px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 0.5px solid #ddd;
+    position: relative;
+    box-sizing: border-box;
+}
+
+    .cell:nth-child(3n) {
+    border-right: 3px solid #000;
+}
+
+    .cell:nth-child(n+19):nth-child(-n+27) {
+    border-bottom: 3px solid #000;
+}
+
+    .cell:nth-child(n+46):nth-child(-n+54) {
+    border-bottom: 3px solid #000;
+}
+
+    .cell.fixed {
+    background: #f8f9fa;
+    color: #2c3e50;
+    font-weight: 700;
+    cursor: default;
+}
+
+    .cell.selected {
+    background: #667eea !important;
+    color: white;
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(102, 126, 234, 0.5);
+}
+
+    .cell.highlight-same {
+    background: #e8f4f8;
+}
+
+    .cell.highlight-row-col {
+    background: #f0f0f0;
+}
+
+    .cell.correct {
+    background: #d4edda !important;
+    color: #155724;
+    animation: correctAnim 0.4s ease;
+}
+
+    .cell.wrong {
+    background: #ff4757 !important;
+    color: white;
+    animation: wrongAnim 0.6s ease;
+}
+
+    .cell.wrong.selected {
+    background: #ff4757 !important;
+}
+
+    @keyframes correctAnim {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+}
+
+    @keyframes wrongAnim {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+    .controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    justify-content: center;
+}
+
+    button {
+    padding: 12px 24px;
+    font-size: 16px;
+    border: none;
+    border-radius: 10px;
+    background: #667eea;
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+    button:hover {
+    background: #5568d3;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+    .number-pad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+    .num-btn {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-size: 24px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+    .num-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+}
+
+    .num-btn:active {
+    transform: translateY(0);
+}
+
+    .difficulty {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+    .difficulty select {
+    padding: 8px 16px;
+    font-size: 16px;
+    border: 2px solid #667eea;
+    border-radius: 8px;
+    background: white;
+    color: #667eea;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+    .difficulty select option:disabled {
+    color: #999;
+}
+
+    .progress-info {
+    text-align: center;
+    font-size: 14px;
+    color: #666;
+    margin-top: 5px;
+}
+
+    .locked-info {
+    font-size: 12px;
+    color: #ff4757;
+    margin-top: 3px;
+    font-weight: bold;
+}
+
+    .game-over {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+    .game-over-content {
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    max-width: 400px;
+}
+
+    .game-over-content h2 {
+    color: #ff4757;
+    font-size: 32px;
+    margin-bottom: 20px;
+}
+
+    .game-over-content.win h2 {
+    color: #2ed573;
+}
+
+    .challenge-complete {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 15px 0;
+    font-size: 18px;
+    font-weight: bold;
+    animation: celebrateAnim 0.6s ease;
+}
+
+    @keyframes celebrateAnim {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+    .stats-display {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 15px 0;
+}
+
+    .stats-display h4 {
+    color: #667eea;
+    margin: 0 0 10px 0;
+    font-size: 18px;
+}
+
+    .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    text-align: left;
+}
+
+    .stat-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px;
+    background: white;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+    .stat-label {
+    color: #666;
+}
+
+    .stat-value {
+    font-weight: bold;
+    color: #667eea;
+}
+
+    .confirm-dialog {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1001;
+}
+
+    .confirm-content {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    text-align: center;
+    max-width: 350px;
+}
+
+    .confirm-content h3 {
+    color: #667eea;
+    font-size: 24px;
+    margin-bottom: 15px;
+}
+
+    .confirm-content p {
+    color: #666;
+    margin-bottom: 25px;
+    font-size: 16px;
+}
+
+    .confirm-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+    .btn-cancel {
+    background: #95a5a6;
+}
+
+    .btn-cancel:hover {
+    background: #7f8c8d;
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>🎮 Sudoku Game</h1>
+
+    <div class="difficulty">
+        <label>Độ khó: </label>
+        <select id="difficulty" onchange="changeDifficulty()">
+            <option value="easy">🟢 Dễ (40 số)</option>
+            <option value="medium" id="mediumOption">🟡 Trung bình (30 số)</option>
+            <option value="hard" id="hardOption">🔴 Khó (25 số)</option>
+            <option value="master" id="masterOption">⚫ Master (20 số)</option>
+        </select>
+        <div class="progress-info" id="progressInfo">
+            Dễ: <span id="easyWins">0</span> | Trung bình: <span id="mediumWins">0</span> | Khó: <span id="hardWins">0</span> | Master: <span id="masterWins">0</span>
+        </div>
+        <div class="locked-info" id="lockedInfo"></div>
+    </div>
+
+    <div class="game-info">
+        <div class="lives">
+            <span>❤️</span>
+            <span id="heart1" class="heart">♥</span>
+            <span id="heart2" class="heart">♥</span>
+            <span id="heart3" class="heart">♥</span>
+        </div>
+        <div class="score">🏆 <span id="score">0</span></div>
+        <div class="timer">⏱️ <span id="timer">00:00</span></div>
+        <div class="hints" style="font-size: 20px; color: #ffa502; font-weight: bold;">
+            💡 <span id="hintCount">3</span>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button onclick="askNewGame()">🎲 Trò chơi mới</button>
+        <button onclick="clearUserInputs()">🗑️ Xóa</button>
+        <button onclick="giveHint()">💡 Gợi ý</button>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <div class="number-pad">
+        <div class="num-btn" onclick="inputNumber(1)">1</div>
+        <div class="num-btn" onclick="inputNumber(2)">2</div>
+        <div class="num-btn" onclick="inputNumber(3)">3</div>
+        <div class="num-btn" onclick="inputNumber(4)">4</div>
+        <div class="num-btn" onclick="inputNumber(5)">5</div>
+        <div class="num-btn" onclick="inputNumber(6)">6</div>
+        <div class="num-btn" onclick="inputNumber(7)">7</div>
+        <div class="num-btn" onclick="inputNumber(8)">8</div>
+        <div class="num-btn" onclick="inputNumber(9)">9</div>
+        <div class="num-btn" onclick="deleteNumber()">✖️</div>
+    </div>
+</div>
+
+<div class="game-over" id="gameOver">
+    <div class="game-over-content" id="gameOverContent">
+        <h2 id="gameOverTitle">Game Over!</h2>
+        <p id="gameOverMessage"></p>
+        <button onclick="closeGameOver()">Chơi lại</button>
+    </div>
+</div>
+
+<div class="confirm-dialog" id="confirmDialog">
+    <div class="confirm-content">
+        <h3>⚠️ Trò chơi mới</h3>
+        <p>Bạn có muốn bắt đầu trò chơi mới không?<br>Tiến trình hiện tại sẽ bị mất!</p>
+        <div class="confirm-buttons">
+            <button class="btn-cancel" onclick="cancelNewGame()">Không</button>
+            <button onclick="confirmNewGame()">Có</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Biến toàn cục
+    const board = document.getElementById("board");
+    let selected = null;
+    let lives = 3;
+    let hints = 3;
+    let solution = [];
+    let currentPuzzle = [];
+    let timerInterval;
+    let seconds = 0;
+    let score = 0;
+    let previousDifficulty = 'easy';
+
+    // Hệ thống tiến độ
+    let progress = {
+    easy: 0,
+    medium: 0,
+    hard: 0,
+    master: 0
+};
+
+    // ==================== QUẢN LÝ TIẾN ĐỘ ====================
+
+    function loadProgress() {
+    const saved = localStorage.getItem('sudoku-progress');
+    if (saved) {
+    progress = JSON.parse(saved);
+}
+    updateProgressDisplay();
+}
+
+    function saveProgress() {
+    localStorage.setItem('sudoku-progress', JSON.stringify(progress));
+}
+
+    function updateProgressDisplay() {
+    document.getElementById('easyWins').textContent = progress.easy;
+    document.getElementById('mediumWins').textContent = progress.medium;
+    document.getElementById('hardWins').textContent = progress.hard;
+    document.getElementById('masterWins').textContent = progress.master;
+    updateDifficultyLocks();
+}
+
+    function updateDifficultyLocks() {
+    const difficultySelect = document.getElementById('difficulty');
+    const mediumOption = document.getElementById('mediumOption');
+    const hardOption = document.getElementById('hardOption');
+    const masterOption = document.getElementById('masterOption');
+    const lockedInfo = document.getElementById('lockedInfo');
+
+    mediumOption.disabled = false;
+    hardOption.disabled = false;
+    masterOption.disabled = false;
+    lockedInfo.textContent = '';
+
+    if (progress.easy < 2) {
+    mediumOption.disabled = true;
+    mediumOption.textContent = '🔒 Trung bình (Cần 2 ván Dễ)';
+    if (difficultySelect.value === 'medium') {
+    difficultySelect.value = 'easy';
+}
+} else {
+    mediumOption.textContent = '🟡 Trung bình (30 số)';
+}
+
+    if (progress.medium < 3) {
+    hardOption.disabled = true;
+    hardOption.textContent = '🔒 Khó (Cần 3 ván Trung bình)';
+    if (difficultySelect.value === 'hard') {
+    difficultySelect.value = 'easy';
+}
+} else {
+    hardOption.textContent = '🔴 Khó (25 số)';
+}
+
+    if (progress.hard < 4) {
+    masterOption.disabled = true;
+    masterOption.textContent = '🔒 Master (Cần 4 ván Khó)';
+    if (difficultySelect.value === 'master') {
+    difficultySelect.value = 'easy';
+}
+} else {
+    masterOption.textContent = '⚫ Master (20 số)';
+}
+
+    const currentDifficulty = difficultySelect.value;
+    if (currentDifficulty === 'easy' && progress.easy < 2) {
+    lockedInfo.textContent = `🔓 Thắng ${2 - progress.easy} ván nữa để mở Trung bình`;
+} else if (currentDifficulty === 'medium' && progress.medium < 3) {
+    lockedInfo.textContent = `🔓 Thắng ${3 - progress.medium} ván nữa để mở Khó`;
+} else if (currentDifficulty === 'hard' && progress.hard < 4) {
+    lockedInfo.textContent = `🔓 Thắng ${4 - progress.hard} ván nữa để mở Master`;
+}
+}
+
+    function changeDifficulty() {
+    const hasProgress = Array.from(document.querySelectorAll('.cell')).some(cell =>
+    !cell.classList.contains('fixed') && cell.textContent
+    );
+
+    if (hasProgress) {
+    const difficultySelect = document.getElementById('difficulty');
+    difficultySelect.value = previousDifficulty;
+    showConfirmDialog();
+} else {
+    previousDifficulty = document.getElementById('difficulty').value;
+    startNewPuzzle();
+}
+}
+
+    // ==================== HỘP THOẠI XÁC NHẬN ====================
+
+    function showConfirmDialog() {
+    document.getElementById('confirmDialog').style.display = 'flex';
+}
+
+    function cancelNewGame() {
+    document.getElementById('confirmDialog').style.display = 'none';
+    document.getElementById('difficulty').value = previousDifficulty;
+}
+
+    function confirmNewGame() {
+    document.getElementById('confirmDialog').style.display = 'none';
+    previousDifficulty = document.getElementById('difficulty').value;
+    startNewPuzzle();
+}
+
+    // ==================== NÚT TRÒ CHƠI MỚI ====================
+
+    function askNewGame() {
+    showConfirmDialog();
+}
+
+    // ==================== TẠO SUDOKU ====================
+
+    function generateSudoku() {
+    const base = [1,2,3,4,5,6,7,8,9];
+    const grid = Array(9).fill().map(() => Array(9).fill(0));
+
+    function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+}
+    return arr;
+}
+
+    function isValid(grid, row, col, num) {
+    for (let x = 0; x < 9; x++) {
+    if (grid[row][x] === num || grid[x][col] === num) return false;
+}
+    const startRow = Math.floor(row / 3) * 3;
+    const startCol = Math.floor(col / 3) * 3;
+    for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) {
+    if (grid[startRow + i][startCol + j] === num) return false;
+}
+}
+    return true;
+}
+
+    function solve(grid) {
+    for (let row = 0; row < 9; row++) {
+    for (let col = 0; col < 9; col++) {
+    if (grid[row][col] === 0) {
+    const numbers = shuffle([...base]);
+    for (let num of numbers) {
+    if (isValid(grid, row, col, num)) {
+    grid[row][col] = num;
+    if (solve(grid)) return true;
+    grid[row][col] = 0;
+}
+}
+    return false;
+}
+}
+}
+    return true;
+}
+
+    solve(grid);
+    return grid.flat();
+}
+
+    // ==================== TẠO BẢNG ====================
+
+    function createBoard() {
+    board.innerHTML = "";
+    for (let i = 0; i < 81; i++) {
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    cell.dataset.index = i;
+    cell.onclick = () => selectCell(cell);
+    board.appendChild(cell);
+}
+}
+
+    // ==================== CHỌN Ô ====================
+
+    function selectCell(cell) {
+    if (cell.classList.contains("fixed")) return;
+
+    document.querySelectorAll('.cell').forEach(c => {
+    c.classList.remove('selected', 'highlight-same', 'highlight-row-col');
+});
+
+    selected = cell;
+    cell.classList.add('selected');
+    highlightRelated(cell.dataset.index);
+}
+
+    function highlightRelated(index) {
+    index = Number(index);
+    const row = Math.floor(index / 9);
+    const col = index % 9;
+    const selectedValue = document.querySelector(`[data-index="${index}"]`).textContent;
+
+    document.querySelectorAll('.cell').forEach(c => {
+    const i = Number(c.dataset.index);
+    const cRow = Math.floor(i / 9);
+    const cCol = i % 9;
+
+    if (selectedValue && c.textContent === selectedValue) {
+    c.classList.add('highlight-same');
+} else if (cRow === row || cCol === col) {
+    c.classList.add('highlight-row-col');
+}
+
+    const boxRow = Math.floor(row / 3);
+    const boxCol = Math.floor(col / 3);
+    const cBoxRow = Math.floor(cRow / 3);
+    const cBoxCol = Math.floor(cCol / 3);
+    if (boxRow === cBoxRow && boxCol === cBoxCol) {
+    c.classList.add('highlight-row-col');
+}
+});
+}
+
+    // ==================== NHẬP SỐ ====================
+
+    function inputNumber(n) {
+    if (!selected || selected.classList.contains("fixed")) return;
+
+    let idx = Number(selected.dataset.index);
+
+    if (n == solution[idx]) {
+    selected.classList.remove('wrong');
+    selected.classList.add('correct');
+    selected.textContent = n;
+    selected.style.color = "#155724";
+    selected.dataset.correct = "true";
+
+    score += 10;
+    document.getElementById('score').textContent = score;
+
+    setTimeout(() => {
+    selected.classList.remove('correct');
+}, 400);
+
+    checkWin();
+} else {
+    selected.textContent = n;
+    selected.classList.add('wrong');
+    selected.style.color = "white";
+    selected.dataset.correct = "false";
+    lives -= 1;
+    updateLives();
+
+    if (lives <= 0) {
+    gameOver(false);
+}
+}
+}
+
+    function deleteNumber() {
+    if (!selected || selected.classList.contains("fixed")) return;
+    if (selected.dataset.correct === "true") return;
+
+    selected.textContent = "";
+    selected.classList.remove('correct', 'wrong');
+    selected.style.color = "";
+    delete selected.dataset.correct;
+}
+
+    // ==================== CẬP NHẬT MẠNG ====================
+
+    function updateLives() {
+    for (let i = 1; i <= 3; i++) {
+    const heart = document.getElementById(`heart${i}`);
+    if (i > lives) {
+    heart.classList.add('lost');
+} else {
+    heart.classList.remove('lost');
+}
+}
+}
+
+    // ==================== XÓA NHẬP LIỆU ====================
+
+    function clearUserInputs() {
+    document.querySelectorAll('.cell').forEach((c, idx) => {
+        if (!c.classList.contains("fixed") && c.dataset.correct !== "true") {
+            c.textContent = "";
+            c.classList.remove('correct', 'wrong');
+            c.style.color = "";
+            delete c.dataset.correct;
+        }
+    });
+}
+
+    // ==================== TRÒ CHƠI MỚI ====================
+
+    function newPuzzle() {
+    startNewPuzzle();
+}
+
+    function startNewPuzzle() {
+    clearInterval(timerInterval);
+    seconds = 0;
+    score = 0;
+    updateTimer();
+    startTimer();
+
+    document.getElementById('score').textContent = score;
+
+    lives = 3;
+    hints = 3;
+    updateLives();
+    document.getElementById('hintCount').textContent = hints;
+
+    solution = generateSudoku();
+    currentPuzzle = [...solution];
+
+    const difficulty = document.getElementById('difficulty').value;
+    let cellsToShow;
+    if (difficulty === 'easy') cellsToShow = 40;
+    else if (difficulty === 'medium') cellsToShow = 30;
+    else if (difficulty === 'hard') cellsToShow = 25;
+    else cellsToShow = 20;
+
+    createBoard();
+
+    let positions = [...Array(81).keys()];
+    positions.sort(() => Math.random() - 0.5);
+    let keep = positions.slice(0, cellsToShow);
+
+    document.querySelectorAll('.cell').forEach((cell, i) => {
+    if (keep.includes(i)) {
+    cell.textContent = solution[i];
+    cell.classList.add("fixed");
+}
+});
+}
+
+    // ==================== GỢI Ý ====================
+
+    function giveHint() {
+    if (hints <= 0) {
+    alert("Bạn đã hết lượt gợi ý!");
+    return;
+}
+
+    if (!selected || selected.classList.contains('fixed')) {
+    alert("Vui lòng chọn một ô trống để nhận gợi ý!");
+    return;
+}
+
+    const idx = Number(selected.dataset.index);
+
+    if (selected.textContent) {
+    alert("Ô này đã có số rồi!");
+    return;
+}
+
+    selected.textContent = solution[idx];
+    selected.classList.add('correct');
+    selected.style.color = "#155724";
+    selected.dataset.correct = "true";
+
+    hints -= 1;
+    document.getElementById('hintCount').textContent = hints;
+
+    setTimeout(() => {
+    selected.classList.remove('correct');
+}, 400);
+
+    checkWin();
+}
+
+    // ==================== KIỂM TRA THẮNG ====================
+
+    function checkWin() {
+    let isComplete = true;
+    document.querySelectorAll('.cell').forEach((cell, idx) => {
+    if (!cell.textContent || cell.textContent != solution[idx]) {
+    isComplete = false;
+}
+});
+
+    if (isComplete) {
+    gameOver(true);
+}
+}
+
+    // ==================== GAME OVER ====================
+
+    function gameOver(won) {
+    clearInterval(timerInterval);
+    const overlay = document.getElementById('gameOver');
+    const content = document.getElementById('gameOverContent');
+    const title = document.getElementById('gameOverTitle');
+    const message = document.getElementById('gameOverMessage');
+
+    if (won) {
+    content.classList.add('win');
+    title.textContent = '🎉 Chiến thắng!';
+
+    const difficulty = document.getElementById('difficulty').value;
+    const oldProgress = progress[difficulty];
+    progress[difficulty]++;
+    saveProgress();
+
+    // Tạo thông báo hoàn thành
+    let difficultyName = '';
+    let nextChallenge = '';
+
+    if (difficulty === 'easy') {
+    difficultyName = 'DỄ';
+    if (oldProgress + 1 === 2) {
+    nextChallenge = '<div class="challenge-complete">🎊 Chúc mừng! Bạn đã mở khóa độ khó TRUNG BÌNH! 🎊</div>';
+}
+} else if (difficulty === 'medium') {
+    difficultyName = 'TRUNG BÌNH';
+    if (oldProgress + 1 === 3) {
+    nextChallenge = '<div class="challenge-complete">🎊 Chúc mừng! Bạn đã mở khóa độ khó KHÓ! 🎊</div>';
+}
+} else if (difficulty === 'hard') {
+    difficultyName = 'KHÓ';
+    if (oldProgress + 1 === 4) {
+    nextChallenge = '<div class="challenge-complete">🎊 Chúc mừng! Bạn đã mở khóa độ khó MASTER! 🎊</div>';
+}
+} else {
+    difficultyName = 'MASTER';
+}
+
+    message.innerHTML = `
+                    <div class="challenge-complete">
+                        ✨ Chúc mừng! Bạn đã hoàn thành thử thách ${difficultyName}! ✨
+                    </div>
+                    ${nextChallenge}
+                    <div class="stats-display">
+                        <h4>📊 Thống kê trận đấu</h4>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-label">🏆 Điểm:</span>
+                                <span class="stat-value">${score}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">⏱️ Thời gian:</span>
+                                <span class="stat-value">${formatTime(seconds)}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">💡 Gợi ý còn:</span>
+                                <span class="stat-value">${hints}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">❤️ Mạng còn:</span>
+                                <span class="stat-value">${lives}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stats-display">
+                        <h4>🎯 Tổng số màn đã vượt qua</h4>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-label">🟢 Dễ:</span>
+                                <span class="stat-value">${progress.easy} màn</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">🟡 Trung bình:</span>
+                                <span class="stat-value">${progress.medium} màn</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">🔴 Khó:</span>
+                                <span class="stat-value">${progress.hard} màn</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">⚫ Master:</span>
+                                <span class="stat-value">${progress.master} màn</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+    updateProgressDisplay();
+} else {
+    content.classList.remove('win');
+    title.textContent = '😢 Game Over!';
+    message.textContent = 'Bạn đã hết mạng! Hãy thử lại nhé.';
+}
+
+    overlay.style.display = 'flex';
+}
+
+    function closeGameOver() {
+    document.getElementById('gameOver').style.display = 'none';
+    startNewPuzzle();
+}
+
+    // ==================== TIMER ====================
+
+    function startTimer() {
+    timerInterval = setInterval(() => {
+        seconds++;
+        updateTimer();
+    }, 1000);
+}
+
+    function updateTimer() {
+    document.getElementById('timer').textContent = formatTime(seconds);
+}
+
+    function formatTime(secs) {
+    const mins = Math.floor(secs / 60);
+    const remainingSecs = secs % 60;
+    return `${String(mins).padStart(2, '0')}:${String(remainingSecs).padStart(2, '0')}`;
+}
+
+    // ==================== KHỞI ĐỘNG GAME ====================
+
+    createBoard();
+    loadProgress();
+    startNewPuzzle();
+</script>
+</body>
+</html>
